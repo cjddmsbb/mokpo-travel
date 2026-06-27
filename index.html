@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>목포 가족 탐험대 - 아이와 함께하는 미션 시뮬레이터</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nanum Gothic', sans-serif;
+        }
+        .font-jua {
+            font-family: 'Jua', sans-serif;
+        }
+        /* 애니메이션 효과 */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-indigo-50 min-h-screen flex flex-col overflow-x-hidden text-slate-800">
+
+    <!-- 탑 내비게이션 바 -->
+    <header class="bg-white shadow-md sticky top-0 z-50 px-4 py-3">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="goHome()">
+                <div class="bg-blue-500 text-white p-2 rounded-lg text-lg flex items-center justify-center">
+                    <i class="fa-solid fa-compass animate-spin" style="animation-duration: 10s;"></i>
+                </div>
+                <span class="font-jua text-xl md:text-2xl text-blue-600 tracking-wider">목포 가족 탐험대</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <!-- 스코어/배지 현황 요약 -->
+                <div class="bg-amber-100 border border-amber-300 text-amber-800 px-3 py-1 rounded-full text-sm font-bold flex items-center space-x-1">
+                    <i class="fa-solid fa-medal text-amber-500 text-lg"></i>
+                    <span id="header-badges">획득 배지: 0/5</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨테이너 -->
+    <main class="flex-grow max-w-4xl w-full mx-auto p-4 flex flex-col justify-center">
+        
+        <!-- ================= [1] 홈/메인 화면 ================= -->
+        <section id="section-home" class="space-y-6 text-center">
+            <div class="bg-white p-6 md:p-8 rounded-3xl shadow-xl border-4 border-blue-200">
+                <div class="relative inline-block mb-4">
+                    <!-- 대표 일러스트 박스 -->
+                    <div class="w-32 h-32 md:w-40 md:h-40 bg-blue-100 rounded-full mx-auto flex items-center justify-center shadow-inner overflow-hidden border-4 border-white">
+                        <i class="fa-solid fa-ship text-5xl md:text-6xl text-blue-500 animate-float"></i>
+                    </div>
+                    <span class="absolute -top-2 -right-2 bg-rose-500 text-white font-jua text-xs px-2 py-1 rounded-full animate-bounce">아이와 가볼만한곳!</span>
+                </div>
+                
+                <h1 class="text-3xl md:text-4xl font-jua text-indigo-900 leading-tight mb-2">
+                    포코와 함께하는 <span class="text-blue-500">목포 미션 탐험!</span>
+                </h1>
+                <p class="text-slate-600 max-w-md mx-auto text-sm md:text-base leading-relaxed mb-6">
+                    갈매기 마스코트 <strong>포코</strong>와 함께 목포의 보물 같은 관광지 5곳을 탐험해요! 미션을 수행해 배지를 획득하면 목포 최고의 어린이 탐험가 명예 임명장을 드려요!
+                </p>
+
+                <!-- 아이 이름 입력 폼 -->
+                <div class="max-w-xs mx-auto mb-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <label for="child-name" class="block text-sm font-bold text-slate-700 mb-2">
+                        <i class="fa-solid fa-user-astronaut text-indigo-500 mr-1"></i> 탐험가 어린이의 이름은?
+                    </label>
+                    <input type="text" id="child-name" placeholder="예: 길동이" class="w-full px-4 py-2 text-center border-2 border-indigo-200 rounded-lg focus:outline-none focus:border-indigo-500 font-bold text-lg text-indigo-900 transition-all">
+                </div>
+
+                <!-- 탐험 시작 버튼 -->
+                <button onclick="startAdventure()" class="w-full max-w-xs bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-jua text-xl py-4 px-8 rounded-2xl shadow-lg transform hover:scale-105 transition-all duration-200">
+                    <i class="fa-solid fa-anchor mr-2"></i> 탐험 시작하기!
+                </button>
+            </div>
+
+            <!-- 미션 맵 구조 시각화 미리보기 -->
+            <div class="bg-indigo-900 text-white p-6 rounded-3xl shadow-xl">
+                <h3 class="font-jua text-lg md:text-xl mb-4 text-amber-300">🗺️ 목포 탐험 로드맵</h3>
+                <div class="grid grid-cols-5 gap-2 max-w-lg mx-auto text-xs font-bold">
+                    <div class="flex flex-col items-center">
+                        <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-lg mb-1"><i class="fa-solid fa-cable-car"></i></div>
+                        <span>케이블카</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-10 h-10 bg-slate-600 rounded-full flex items-center justify-center text-lg mb-1"><i class="fa-solid fa-building-columns"></i></div>
+                        <span>역사관</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-10 h-10 bg-emerald-500 rounded-full flex items-center justify-center text-lg mb-1"><i class="fa-solid fa-mountain"></i></div>
+                        <span>노적봉</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-10 h-10 bg-amber-600 rounded-full flex items-center justify-center text-lg mb-1"><i class="fa-solid fa-gem"></i></div>
+                        <span>갓바위</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-10 h-10 bg-sky-500 rounded-full flex items-center justify-center text-lg mb-1"><i class="fa-solid fa-water"></i></div>
+                        <span>바다분수</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= [2] 월드 맵 및 미션 선택화면 ================= -->
+        <section id="section-map" class="hidden space-y-6">
+            <div class="bg-white p-4 md:p-6 rounded-3xl shadow-xl border-2 border-indigo-100">
+                <div class="flex justify-between items-center border-b pb-3 mb-4">
+                    <div>
+                        <h2 class="font-jua text-2xl text-indigo-950"><span id="user-display-name">길동이</span> 대원의 모험 지도</h2>
+                        <p class="text-xs md:text-sm text-slate-500">지도를 따라 차례대로 미션을 완료하고 5개의 배지를 다 모으세요!</p>
+                    </div>
+                    <button onclick="goHome()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-1.5 rounded-lg text-xs font-bold transition-all">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> 처음으로
+                    </button>
+                </div>
+
+                <!-- 탐험 맵 (인터랙티브 맵) -->
+                <div class="relative bg-sky-100 border-4 border-indigo-200 rounded-2xl overflow-hidden aspect-[4/3] md:aspect-[16/9] shadow-inner flex flex-col justify-end">
+                    <!-- 목포 바다 & 육지 배경 임의 그래픽 대용 구성 -->
+                    <div class="absolute inset-0 bg-sky-200 overflow-hidden">
+                        <!-- 배경 산(유달산 이미지화) -->
+                        <div class="absolute bottom-1/4 left-1/4 w-32 h-32 bg-emerald-300 rounded-full blur-sm opacity-60"></div>
+                        <div class="absolute bottom-1/3 right-1/4 w-28 h-28 bg-emerald-400 rounded-full blur-sm opacity-50"></div>
+                        <!-- 바다 파도 패턴 -->
+                        <div class="absolute bottom-0 inset-x-0 h-1/3 bg-blue-300 opacity-60 rounded-t-3xl"></div>
+                        <!-- 길 선 연결 (가상 여행 코스 선) -->
+                        <svg class="absolute inset-0 w-full h-full pointer-events-none" style="z-index: 1;">
+                            <path id="map-path" d="M 15 80 Q 30 40, 45 40 T 75 30 T 90 75" fill="none" stroke="#6366f1" stroke-width="4" stroke-dasharray="10 10" class="opacity-70" />
+                        </svg>
+                    </div>
+
+                    <!-- 맵 위에 올라가는 미션 지점 핀 -->
+                    <!-- 지점 1: 목포해상케이블카 -->
+                    <div class="absolute left-[15%] top-[65%] -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center">
+                        <button onclick="enterMission(1)" id="btn-pin-1" class="w-12 h-12 rounded-full bg-rose-500 hover:bg-rose-600 text-white shadow-lg border-4 border-white flex items-center justify-center text-lg font-bold transition-all hover:scale-110">
+                            1
+                        </button>
+                        <span class="bg-white px-2 py-0.5 rounded-md text-[10px] md:text-xs font-bold shadow-md mt-1 border">🚡 케이블카</span>
+                    </div>
+
+                    <!-- 지점 2: 근대역사관 1관 -->
+                    <div class="absolute left-[35%] top-[35%] -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center">
+                        <button onclick="enterMission(2)" id="btn-pin-2" class="w-12 h-12 rounded-full bg-slate-400 text-white shadow-lg border-4 border-white flex items-center justify-center text-lg font-bold transition-all" disabled>
+                            <i class="fa-solid fa-lock"></i>
+                        </button>
+                        <span class="bg-white px-2 py-0.5 rounded-md text-[10px] md:text-xs font-bold shadow-md mt-1 border">🏛️ 근대역사관</span>
+                    </div>
+
+                    <!-- 지점 3: 유달산 노적봉 -->
+                    <div class="absolute left-[55%] top-[25%] -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center">
+                        <button onclick="enterMission(3)" id="btn-pin-3" class="w-12 h-12 rounded-full bg-slate-400 text-white shadow-lg border-4 border-white flex items-center justify-center text-lg font-bold transition-all" disabled>
+                            <i class="fa-solid fa-lock"></i>
+                        </button>
+                        <span class="bg-white px-2 py-0.5 rounded-md text-[10px] md:text-xs font-bold shadow-md mt-1 border">⛰️ 노적봉 미로</span>
+                    </div>
+
+                    <!-- 지점 4: 갓바위 -->
+                    <div class="absolute left-[72%] top-[60%] -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center">
+                        <button onclick="enterMission(4)" id="btn-pin-4" class="w-12 h-12 rounded-full bg-slate-400 text-white shadow-lg border-4 border-white flex items-center justify-center text-lg font-bold transition-all" disabled>
+                            <i class="fa-solid fa-lock"></i>
+                        </button>
+                        <span class="bg-white px-2 py-0.5 rounded-md text-[10px] md:text-xs font-bold shadow-md mt-1 border">🪨 갓바위 요정</span>
+                    </div>
+
+                    <!-- 지점 5: 평화광장 분수 -->
+                    <div class="absolute left-[90%] top-[70%] -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center">
+                        <button onclick="enterMission(5)" id="btn-pin-5" class="w-12 h-12 rounded-full bg-slate-400 text-white shadow-lg border-4 border-white flex items-center justify-center text-lg font-bold transition-all" disabled>
+                            <i class="fa-solid fa-lock"></i>
+                        </button>
+                        <span class="bg-white px-2 py-0.5 rounded-md text-[10px] md:text-xs font-bold shadow-md mt-1 border">⛲ 평화광장 분수</span>
+                    </div>
+                </div>
+
+                <!-- 획득한 배지 모음함 -->
+                <div class="mt-6 bg-indigo-50 p-4 rounded-2xl border border-indigo-100">
+                    <h3 class="font-jua text-base text-indigo-900 mb-3 text-center md:text-left">🎖️ 모은 모험 배지 보관함</h3>
+                    <div class="grid grid-cols-5 gap-2 max-w-md mx-auto md:mx-0">
+                        <div id="badge-display-1" class="flex flex-col items-center justify-center p-2 bg-white rounded-xl border border-slate-200 opacity-40 transition-opacity">
+                            <span class="text-2xl">🚡</span>
+                            <span class="text-[9px] font-bold text-center mt-1 text-slate-500">하늘 비행</span>
+                        </div>
+                        <div id="badge-display-2" class="flex flex-col items-center justify-center p-2 bg-white rounded-xl border border-slate-200 opacity-40 transition-opacity">
+                            <span class="text-2xl">🏛️</span>
+                            <span class="text-[9px] font-bold text-center mt-1 text-slate-500">역사 박사</span>
+                        </div>
+                        <div id="badge-display-3" class="flex flex-col items-center justify-center p-2 bg-white rounded-xl border border-slate-200 opacity-40 transition-opacity">
+                            <span class="text-2xl">⛰️</span>
+                            <span class="text-[9px] font-bold text-center mt-1 text-slate-500">노적봉 지키미</span>
+                        </div>
+                        <div id="badge-display-4" class="flex flex-col items-center justify-center p-2 bg-white rounded-xl border border-slate-200 opacity-40 transition-opacity">
+                            <span class="text-2xl">🪨</span>
+                            <span class="text-[9px] font-bold text-center mt-1 text-slate-500">수호 요정</span>
+                        </div>
+                        <div id="badge-display-5" class="flex flex-col items-center justify-center p-2 bg-white rounded-xl border border-slate-200 opacity-40 transition-opacity">
+                            <span class="text-2xl">⛲</span>
+                            <span class="text-[9px] font-bold text-center mt-1 text-slate-500">바다 음악가</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 최종 클리어 임명장 발급 버튼 -->
+            <div id="div-congrats" class="hidden bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 text-white p-6 rounded-3xl text-center shadow-xl space-y-4 animate-bounce">
+                <h3 class="font-jua text-2xl">🎉 축하합니다! 모든 탐험 미션 성공! 🎉</h3>
+                <p class="text-sm font-bold">목포 5대 명소의 숨겨진 비밀을 밝혀내어 임명장을 발급받을 자격을 갖췄습니다!</p>
+                <button onclick="showCertificate()" class="bg-white text-orange-600 font-jua text-lg py-3 px-8 rounded-xl shadow-md hover:bg-orange-50 transition-all">
+                    👑 임명장 확인하기
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= [3] 미션 상세 창 ================= -->
+        <section id="section-mission-detail" class="hidden space-y-4">
+            <!-- 뒤로가기 / 상단 타이틀 -->
+            <div class="flex items-center justify-between bg-white px-4 py-3 rounded-2xl shadow-sm">
+                <button onclick="exitMission()" class="text-slate-500 hover:text-slate-800 flex items-center space-x-1 font-bold text-sm">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>지도보기</span>
+                </button>
+                <span id="mission-header-title" class="font-jua text-lg md:text-xl text-indigo-900">미션 진행 중</span>
+                <span id="mission-header-badge-icon" class="text-2xl">🚡</span>
+            </div>
+
+            <!-- 미션별 본문 카드 영역 -->
+            <div class="bg-white p-4 md:p-6 rounded-3xl shadow-xl border-2 border-indigo-100 flex flex-col space-y-4">
+                
+                <!-- 스토리라인 소개 영역 -->
+                <div class="bg-blue-50 border border-blue-200 p-4 rounded-2xl flex items-start space-x-3">
+                    <div class="w-12 h-12 bg-white rounded-full flex-shrink-0 flex items-center justify-center text-2xl shadow">
+                        🐦
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-blue-900 text-sm md:text-base" id="narrator-title">갈매기 포코의 가이드</h4>
+                        <p class="text-xs md:text-sm text-slate-700 leading-relaxed mt-1" id="narrator-text">미션 설명이 여기에 표시됩니다.</p>
+                    </div>
+                </div>
+
+                <!-- 실제 게임 시뮬레이터 인터페이스 영역 -->
+                <div class="bg-slate-100 border-2 border-dashed border-slate-300 rounded-2xl p-4 min-h-[300px] flex flex-col items-center justify-center relative overflow-hidden" id="game-playground">
+                    
+                    <!-- 1단계: 해상케이블카 균형 도킹 게임 -->
+                    <div id="game-1" class="hidden w-full max-w-md flex flex-col items-center space-y-4">
+                        <div class="text-center">
+                            <span class="text-xs font-bold text-indigo-600 bg-indigo-100 px-2 py-1 rounded-full">조작방법: 좌우 스크롤바 조절</span>
+                            <p class="text-xs text-slate-500 mt-1">유달산 승강장을 출발한 케이블카가 고하도 스테이션에 안전하게 도킹할 수 있게 바람의 세기를 이겨내고 정밀 조준해 주세요!</p>
+                        </div>
+                        <!-- 하늘 스테이지 -->
+                        <div class="w-full h-40 bg-gradient-to-b from-sky-400 to-sky-200 rounded-xl relative overflow-hidden shadow-inner">
+                            <!-- 구름 데코 -->
+                            <div class="absolute top-2 left-4 text-white opacity-80 text-xl"><i class="fa-solid fa-cloud"></i></div>
+                            <div class="absolute top-8 right-8 text-white opacity-60 text-2xl"><i class="fa-solid fa-cloud"></i></div>
+                            <!-- 도킹 포트 영역 -->
+                            <div class="absolute bottom-4 left-[80%] -translate-x-1/2 w-12 h-16 bg-slate-700 border-2 border-amber-400 rounded-t-lg flex items-center justify-center flex-col">
+                                <span class="text-[10px] font-bold text-white">도킹</span>
+                                <span class="text-[10px] font-bold text-amber-300">정점</span>
+                            </div>
+                            <!-- 케이블카 본체 -->
+                            <div id="cable-car" class="absolute bottom-8 left-[10%] -translate-x-1/2 transition-all duration-300 flex flex-col items-center">
+                                <div class="w-1 bg-slate-800 h-6"></div> <!-- 끈 -->
+                                <div class="w-12 h-10 bg-rose-500 rounded-lg flex items-center justify-center shadow-md relative border-2 border-white">
+                                    <span class="text-sm">🚡</span>
+                                    <!-- 부스터 이펙트 -->
+                                    <div class="absolute -bottom-1 w-3 h-1 bg-amber-400 rounded-full animate-ping"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 컨트롤 슬라이더 -->
+                        <div class="w-full flex flex-col items-center space-y-2">
+                            <div class="flex justify-between w-full text-xs font-bold text-slate-500">
+                                <span>출발지</span>
+                                <span>현재 케이블카 이동률: <span id="cable-pct" class="text-blue-600">10</span>%</span>
+                                <span>도킹지</span>
+                            </div>
+                            <input type="range" id="cable-slider" min="10" max="100" value="10" class="w-full h-3 bg-indigo-200 rounded-lg appearance-none cursor-pointer accent-rose-500">
+                        </div>
+                        <!-- 풍속 가상 표시기 -->
+                        <div class="bg-white px-3 py-1.5 rounded-full text-xs font-bold border flex items-center space-x-1">
+                            <span class="text-blue-500">🌀 초속 4m 서풍</span>
+                            <span id="cable-game-status" class="text-slate-600">조심스럽게 우측으로 운행하세요.</span>
+                        </div>
+                    </div>
+
+                    <!-- 2단계: 근대역사관 조각 퍼즐 맞추기 -->
+                    <div id="game-2" class="hidden w-full max-w-md flex flex-col items-center space-y-3">
+                        <div class="text-center">
+                            <span class="text-xs font-bold text-indigo-600 bg-indigo-100 px-2 py-1 rounded-full">조작방법: 조각 타일을 탭하여 빈자리로 이동</span>
+                            <p class="text-xs text-slate-500 mt-1">일제강점기 등 아픈 역사의 흔적과 독립 투사들의 발자취가 담긴 동양척식주식회사 목포지점(현 근대역사관)을 완성해 주세요!</p>
+                        </div>
+                        <!-- 퍼즐 보드 (3x3 슬라이드 형태) -->
+                        <div id="puzzle-board" class="grid grid-cols-3 gap-1 w-64 h-64 bg-slate-300 p-1.5 rounded-xl border-4 border-amber-900 shadow-md">
+                            <!-- JS에서 조각 9개가 동적 렌더링 됨 -->
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="resetPuzzle()" class="bg-slate-500 hover:bg-slate-600 text-white font-bold text-xs py-1.5 px-3 rounded-lg">
+                                <i class="fa-solid fa-arrows-rotate mr-1"></i> 조각 섞기
+                            </button>
+                            <span id="puzzle-message" class="text-xs font-bold text-amber-700 flex items-center"></span>
+                        </div>
+                    </div>
+
+                    <!-- 3단계: 유달산 노적봉 지키기 미로찾기 -->
+                    <div id="game-3" class="hidden w-full max-w-sm flex flex-col items-center space-y-3">
+                        <div class="text-center">
+                            <span class="text-xs font-bold text-emerald-600 bg-emerald-100 px-2 py-1 rounded-full">조작방법: 키보드 방향키 또는 아래 화살표 버튼 탭</span>
+                            <p class="text-xs text-slate-500 mt-1">왜적에게 군량미가 산더미처럼 쌓여있어 이 유달산을 지킬 군사가 수만 명인 것처럼 보이게 볏짚(🌾)을 모아 노적봉 정상에 전달하세요!</p>
+                        </div>
+                        
+                        <!-- 미로 화면 영역 (9x9 격자) -->
+                        <div id="maze-container" class="grid grid-cols-9 bg-stone-200 border-4 border-stone-400 p-1 rounded-lg gap-[1px] w-64 h-64 shadow-md">
+                            <!-- JS 동적 생성 -->
+                        </div>
+
+                        <!-- 모바일용 방향 패드 -->
+                        <div class="grid grid-cols-3 gap-1.5 w-32">
+                            <div></div>
+                            <button onclick="movePlayer('up')" class="bg-indigo-600 hover:bg-indigo-700 text-white active:scale-95 py-2.5 rounded-lg flex items-center justify-center text-lg shadow"><i class="fa-solid fa-chevron-up"></i></button>
+                            <div></div>
+                            <button onclick="movePlayer('left')" class="bg-indigo-600 hover:bg-indigo-700 text-white active:scale-95 py-2.5 rounded-lg flex items-center justify-center text-lg shadow"><i class="fa-solid fa-chevron-left"></i></button>
+                            <div class="bg-amber-100 flex items-center justify-center text-xs font-bold rounded text-amber-800">조종</div>
+                            <button onclick="movePlayer('right')" class="bg-indigo-600 hover:bg-indigo-700 text-white active:scale-95 py-2.5 rounded-lg flex items-center justify-center text-lg shadow"><i class="fa-solid fa-chevron-right"></i></button>
+                            <div></div>
+                            <button onclick="movePlayer('down')" class="bg-indigo-600 hover:bg-indigo-700 text-white active:scale-95 py-2.5 rounded-lg flex items-center justify-center text-lg shadow"><i class="fa-solid fa-chevron-down"></i></button>
+                            <div></div>
+                        </div>
+                    </div>
+
+                    <!-- 4단계: 갓바위 씌우기 물리 시뮬레이션 -->
+                    <div id="game-4" class="hidden w-full max-w-md flex flex-col items-center space-y-4">
+                        <div class="text-center">
+                            <span class="text-xs font-bold text-amber-600 bg-amber-100 px-2 py-1 rounded-full">조작방법: 각도기 좌우 버튼을 탭하여 발사 및 투척</span>
+                            <p class="text-xs text-slate-500 mt-1">영산강 하구의 바람과 파도로 만들어진 자연의 조각, 천연기념물 갓바위! 거센 풍파를 이겨낼 수 있게 보조 마법 갓을 꼭대기에 명중시켜 주세요!</p>
+                        </div>
+                        
+                        <!-- 갓 투척 시뮬레이션 박스 -->
+                        <div class="w-full h-44 bg-gradient-to-b from-teal-900 to-indigo-950 rounded-xl relative overflow-hidden shadow-inner">
+                            <!-- 갓바위 지형 -->
+                            <div class="absolute bottom-0 left-[60%] w-24 h-28 bg-amber-800 rounded-t-3xl border-t-8 border-amber-900 flex flex-col items-center justify-start pt-2">
+                                <span class="text-[10px] font-bold text-amber-200">갓바위 본체</span>
+                                <div id="rock-target" class="w-14 h-6 border-2 border-dashed border-yellow-300 bg-amber-700/50 mt-1 rounded flex items-center justify-center text-[9px] text-yellow-300 font-bold">
+                                    여기 씌워라!
+                                </div>
+                            </div>
+                            
+                            <!-- 발사대 투척기 -->
+                            <div id="catapult" class="absolute bottom-0 left-6 w-8 h-8 bg-slate-500 rounded-tr-lg flex items-center justify-center">
+                                <div id="catapult-barrel" class="w-12 h-2 bg-slate-400 absolute bottom-3 left-2 origin-left" style="transform: rotate(-30deg);"></div>
+                            </div>
+
+                            <!-- 날아가는 갓 발사체 -->
+                            <div id="gat-projectile" class="hidden absolute w-8 h-8 text-2xl flex items-center justify-center" style="left: 24px; bottom: 10px;">
+                                👒
+                            </div>
+
+                            <!-- 물결/바람 데코 -->
+                            <div class="absolute bottom-0 left-0 right-[40%] h-4 bg-teal-500/80"></div>
+                        </div>
+
+                        <!-- 컨트롤 유닛 -->
+                        <div class="w-full flex items-center justify-between bg-white p-2.5 rounded-xl border">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-xs font-bold text-slate-500">투척 각도:</span>
+                                <button onclick="adjustAngle(-5)" class="bg-slate-200 hover:bg-slate-300 font-bold px-2.5 py-1 text-xs rounded-lg">-</button>
+                                <span id="throw-angle-text" class="text-sm font-bold text-indigo-700">30°</span>
+                                <button onclick="adjustAngle(5)" class="bg-slate-200 hover:bg-slate-300 font-bold px-2.5 py-1 text-xs rounded-lg">+</button>
+                            </div>
+                            <button onclick="fireGat()" id="btn-fire" class="bg-amber-500 hover:bg-amber-600 text-white font-jua text-sm px-6 py-2 rounded-xl shadow-md">
+                                <i class="fa-solid fa-rocket mr-1"></i> 갓 투척!
+                            </button>
+                        </div>
+                        <span id="gat-status" class="text-xs font-bold text-rose-500"></span>
+                    </div>
+
+                    <!-- 5단계: 평화광장 춤추는 바다분수 리듬 타기 -->
+                    <div id="game-5" class="hidden w-full max-w-sm flex flex-col items-center space-y-4">
+                        <div class="text-center">
+                            <span class="text-xs font-bold text-blue-600 bg-blue-100 px-2 py-1 rounded-full">조작방법: 타이밍에 맞춰 버튼 탭</span>
+                            <p class="text-xs text-slate-500 mt-1">목포 앞바다에서 열리는 최대 해상 음악분수! 리듬에 맞춰 가상의 수압 레버를 터치해 우주 최고로 찬란한 물줄기를 발사해 봐요!</p>
+                        </div>
+
+                        <!-- 리듬 레인보우 바 -->
+                        <div class="w-full h-32 bg-slate-900 rounded-xl relative overflow-hidden flex flex-col justify-between p-2">
+                            <!-- 분수 물줄기 효과 레이어 -->
+                            <div class="absolute inset-0 flex items-end justify-center space-x-1 opacity-80 pointer-events-none">
+                                <div id="fountain-beam-1" class="w-2 bg-gradient-to-t from-cyan-400 to-transparent transition-all duration-100" style="height: 0%"></div>
+                                <div id="fountain-beam-2" class="w-3 bg-gradient-to-t from-blue-400 to-transparent transition-all duration-100" style="height: 0%"></div>
+                                <div id="fountain-beam-3" class="w-2 bg-gradient-to-t from-violet-400 to-transparent transition-all duration-100" style="height: 0%"></div>
+                                <div id="fountain-beam-4" class="w-3 bg-gradient-to-t from-pink-400 to-transparent transition-all duration-100" style="height: 0%"></div>
+                            </div>
+
+                            <!-- 탑 라이트 점수판 -->
+                            <div class="flex justify-between items-center text-[11px] font-bold text-slate-400 z-10">
+                                <span class="bg-slate-800 text-white px-2 py-0.5 rounded">송: 목포의 눈물(재해석)</span>
+                                <span>성공 횟수: <span id="rhythm-score" class="text-amber-400">0</span>/6</span>
+                            </div>
+
+                            <!-- 타겟 원 (판정선) -->
+                            <div class="relative w-full h-12 flex items-center justify-center z-10">
+                                <div class="w-14 h-14 rounded-full border-4 border-dashed border-cyan-400 flex items-center justify-center animate-spin" style="animation-duration: 8s"></div>
+                                <div class="absolute w-10 h-10 rounded-full bg-cyan-500/20 flex items-center justify-center">
+                                    <span class="text-[9px] font-bold text-cyan-300">HIT!</span>
+                                </div>
+                                <!-- 수축하는 링 (점점 작아져서 판정선에 딱 맞을 때 눌러야 함) -->
+                                <div id="rhythm-ring" class="absolute w-24 h-24 rounded-full border-2 border-amber-400"></div>
+                            </div>
+                        </div>
+
+                        <!-- 탭 버튼 -->
+                        <div class="w-full">
+                            <button onclick="pressRhythmButton()" class="w-full bg-gradient-to-r from-blue-500 to-cyan-500 active:from-cyan-600 text-white font-jua text-lg py-3.5 rounded-xl shadow-md transition-all">
+                                🌊 타이밍 맞춰 물줄기 쏘기! (지금 탭)
+                            </button>
+                        </div>
+                        <span id="rhythm-feedback" class="text-xs font-bold text-center h-4 text-emerald-600"></span>
+                    </div>
+
+                </div>
+
+                <!-- 하단 완료 안내 / 완료 제출 버튼 -->
+                <div class="pt-3 border-t flex flex-col sm:flex-row sm:justify-between items-center space-y-3 sm:space-y-0">
+                    <span id="mission-status-text" class="text-sm font-bold text-amber-600">
+                        <i class="fa-solid fa-circle-exclamation mr-1 animate-pulse"></i> 미션을 정복해 주세요!
+                    </span>
+                    <button id="btn-submit-mission" onclick="submitCurrentMission()" class="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-600 text-white font-jua px-8 py-3 rounded-xl shadow-md hidden">
+                        🏅 미션 완수 & 배지 받기
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================= [4] 모험 완료 임명장 모달 / 화면 ================= -->
+        <section id="section-certificate" class="hidden space-y-6 max-w-xl mx-auto">
+            <div id="certificate-print-area" class="bg-amber-50 p-6 md:p-8 rounded-3xl border-8 border-double border-amber-500 shadow-2xl space-y-6 text-center text-stone-800 relative overflow-hidden">
+                
+                <!-- 기하학적 전통 무늬 테두리 가상 데코 -->
+                <div class="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-amber-600"></div>
+                <div class="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-amber-600"></div>
+                <div class="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-amber-600"></div>
+                <div class="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-amber-600"></div>
+
+                <div class="space-y-2">
+                    <h1 class="font-jua text-3xl md:text-4xl text-amber-800 tracking-widest">임 명 장</h1>
+                    <p class="text-sm font-bold text-amber-700">제 2026-MOKPO-001 호</p>
+                </div>
+
+                <!-- 획득 훈장 이미지 대용 -->
+                <div class="w-24 h-24 bg-white rounded-full mx-auto flex items-center justify-center shadow-lg border-4 border-amber-400">
+                    <i class="fa-solid fa-award text-5xl text-amber-500 animate-pulse"></i>
+                </div>
+
+                <div class="space-y-4">
+                    <p class="text-lg md:text-xl font-bold">
+                        성명: <span id="cert-child-name" class="border-b-2 border-stone-800 px-4 font-jua text-2xl text-indigo-900">포코 대원</span>
+                    </p>
+                    <p class="text-sm md:text-base leading-relaxed text-stone-700 max-w-md mx-auto">
+                        위 어린이는 목포 명소인 해상케이블카, 근대역사관, 유달산 노적봉, 갓바위, 평화광장 바다분수에서 주어진 어렵고 유익한 모험 미션을 성실하고 슬기롭게 해결하였기에, 목포를 깊이 이해하는 <strong>'최고의 목포 탐험 어린이 대장'</strong>으로 임명합니다.
+                    </p>
+                </div>
+
+                <div class="pt-6 space-y-1">
+                    <p class="text-xs md:text-sm font-bold text-stone-500">2026년 06월 27일</p>
+                    <p class="font-jua text-lg text-amber-900">목포 명예 관광 보존 위원회</p>
+                </div>
+            </div>
+
+            <!-- 하단 공유 / 새로고침 액션 -->
+            <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
+                <button onclick="window.print()" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-jua py-3.5 rounded-xl shadow-md">
+                    <i class="fa-solid fa-print mr-1"></i> 임명장 인쇄 / PDF 저장
+                </button>
+                <button onclick="restartApp()" class="flex-grow bg-slate-700 hover:bg-slate-800 text-white font-jua py-3.5 rounded-xl shadow-md">
+                    <i class="fa-solid fa-rotate mr-1"></i> 처음부터 다시하기
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 바닥글 -->
+    <footer class="bg-indigo-900 text-indigo-200 py-6 px-4 mt-8 border-t border-indigo-950">
+        <div class="max-w-4xl mx-auto flex flex-col md:flex-row justify-between items-center text-xs space-y-3 md:space-y-0 text-center md:text-left">
+            <div>
+                <p class="font-bold text-white text-sm mb-1">🌊 목포 어린이 가상 탐험대 시뮬레이터</p>
+                <p>깃허브 업로드용 정적 HTML 패키지 (아이와 함께 학습하는 게임형 가이드)</p>
+            </div>
+            <div>
+                <p class="opacity-80">© 2026 목포 가족 여행 탐험 연대기. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 자바스크립트 소스코드 -->
+    <script>
+        // 전역 상태 변수
+        let childName = "";
+        let completedMissions = {
+            1: false,
+            2: false,
+            3: false,
+            4: false,
+            5: false
+        };
+        let currentActiveMission = 1;
+
+        // 게임 1 용 변수
+        let cableInterval;
+        
+        // 게임 2 용 변수
+        let puzzlePieces = [0, 1, 2, 3, 4, 5, 6, 7, 8]; // 8은 빈 조각
+        let solvedPuzzle = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+
+        // 게임 3 용 변수 (미로 크기 9x9)
+        const mazeSize = 9;
+        let playerPos = { x: 0, y: 0 };
+        let goalPos = { x: 8, y: 8 };
+        // 0: 빈칸, 1: 벽
+        let mazeGrid = [
+            [0, 1, 0, 0, 0, 0, 0, 1, 0],
+            [0, 1, 0, 1, 1, 1, 0, 1, 0],
+            [0, 0, 0, 1, 0, 0, 0, 0, 0],
+            [1, 1, 0, 1, 0, 1, 1, 1, 0],
+            [0, 0, 0, 0, 0, 1, 0, 0, 0],
+            [0, 1, 1, 1, 0, 1, 0, 1, 1],
+            [0, 1, 0, 0, 0, 0, 0, 1, 0],
+            [0, 1, 0, 1, 1, 1, 0, 1, 0],
+            [0, 0, 0, 0, 0, 1, 0, 0, 0]
+        ];
+
+        // 게임 4 용 변수
+        let throwAngle = 30;
+        let isGatFiring = false;
+
+        // 게임 5 용 변수
+        let rhythmRingSize = 100; // %단위
+        let rhythmActive = false;
+        let rhythmHits = 0;
+        let rhythmTargetHits = 6;
+        let rhythmTimer;
+
+        // 페이지 전환 유틸리티
+        function showSection(sectionId) {
+            document.getElementById('section-home').classList.add('hidden');
+            document.getElementById('section-map').classList.add('hidden');
+            document.getElementById('section-mission-detail').classList.add('hidden');
+            document.getElementById('section-certificate').classList.add('hidden');
+            
+            document.getElementById(sectionId).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 홈에서 모험 시작
+        function startAdventure() {
+            const nameInput = document.getElementById('child-name').value.trim();
+            if (!nameInput) {
+                alert("탐험가 어린이의 이름을 입력해 주시면 더 몰입도 넘치는 임명장이 나옵니다!");
+                childName = "포코";
+            } else {
+                childName = nameInput;
+            }
+            
+            document.getElementById('user-display-name').textContent = childName;
+            document.getElementById('cert-child-name').textContent = childName;
+            
+            updateMapPins();
+            showSection('section-map');
+        }
+
+        // 홈으로 이동
+        function goHome() {
+            showSection('section-home');
+        }
+
+        // 처음부터 재시작
+        function restartApp() {
+            completedMissions = { 1: false, 2: false, 3: false, 4: false, 5: false };
+            document.getElementById('child-name').value = "";
+            document.getElementById('header-badges').textContent = "획득 배지: 0/5";
+            for(let i=1; i<=5; i++) {
+                document.getElementById(`badge-display-${i}`).classList.add('opacity-40');
+            }
+            document.getElementById('div-congrats').classList.add('hidden');
+            goHome();
+        }
+
+        // 지도 핀들 활성화 상태 업데이트
+        function updateMapPins() {
+            let badgeCount = 0;
+            for (let i = 1; i <= 5; i++) {
+                const pin = document.getElementById(`btn-pin-${i}`);
+                if (i === 1 || completedMissions[i - 1]) {
+                    // 이전 스테이지 완료 시 해금
+                    pin.removeAttribute('disabled');
+                    pin.className = "w-12 h-12 rounded-full bg-indigo-500 hover:bg-indigo-600 text-white shadow-lg border-4 border-white flex items-center justify-center text-lg font-bold transition-all hover:scale-110";
+                    pin.innerHTML = i.toString();
+                } else {
+                    // 잠금
+                    pin.setAttribute('disabled', 'true');
+                    pin.className = "w-12 h-12 rounded-full bg-slate-300 text-slate-500 shadow-md border-4 border-white flex items-center justify-center text-lg font-bold cursor-not-allowed";
+                    pin.innerHTML = `<i class="fa-solid fa-lock"></i>`;
+                }
+
+                // 배지 보관함 투명도 설정
+                const badgeDisplay = document.getElementById(`badge-display-${i}`);
+                if (completedMissions[i]) {
+                    badgeDisplay.classList.remove('opacity-40');
+                    badgeDisplay.classList.add('bg-amber-100', 'border-amber-300');
+                    badgeCount++;
+                } else {
+                    badgeDisplay.classList.add('opacity-40');
+                    badgeDisplay.classList.remove('bg-amber-100', 'border-amber-300');
+                }
+            }
+            document.getElementById('header-badges').textContent = `획득 배지: ${badgeCount}/5`;
+
+            // 모든 미션을 완료하면 축하 모달 영역 표출
+            if (badgeCount === 5) {
+                document.getElementById('div-congrats').classList.remove('hidden');
+            } else {
+                document.getElementById('div-congrats').classList.add('hidden');
+            }
+        }
+
+        // 특정 미션 상세 진입
+        function enterMission(missionId) {
+            currentActiveMission = missionId;
+            showSection('section-mission-detail');
+            setupMissionUI(missionId);
+        }
+
+        // 미션에서 나가서 모험 지도로 복귀
+        function exitMission() {
+            // 게임별 루프 및 리소스 해제
+            clearInterval(cableInterval);
+            clearInterval(rhythmTimer);
+            showSection('section-map');
+            updateMapPins();
+        }
+
+        // 미션 UI 및 스토리 주입
+        function setupMissionUI(id) {
+            // 미션별 활성 컨텐츠 제어
+            for (let i = 1; i <= 5; i++) {
+                document.getElementById(`game-${i}`).classList.add('hidden');
+            }
+            document.getElementById(`game-${id}`).classList.remove('hidden');
+            
+            // 공통 버튼 초기화
+            document.getElementById('btn-submit-mission').classList.add('hidden');
+            document.getElementById('mission-status-text').innerHTML = `<i class="fa-solid fa-circle-exclamation mr-1 animate-pulse"></i> 미션을 정복해 주세요!`;
+            
+            let title = "";
+            let badgeIcon = "";
+            let narrator = "";
+            let description = "";
+
+            switch (id) {
+                case 1:
+                    title = "1단계: 목포해상케이블카 횡단";
+                    badgeIcon = "🚡";
+                    narrator = "안내원 포코";
+                    description = `반가워요, ${childName} 대원! 아시아 최고의 높이와 최대 길이를 가진 목포해상케이블카가 바람을 이겨내고 목적지 도킹 베이에 정확하게 착륙할 수 있도록 조작해 주세요! 우측 방향으로 조심스럽게 밀어서 100%가 될 때 멈추는 균형 미션이에요!`;
+                    setupGame1();
+                    break;
+                case 2:
+                    title = "2단계: 근대역사관 역사 보전 퍼즐";
+                    badgeIcon = "🏛️";
+                    narrator = "역사 지킴이 포코";
+                    description = `이 멋진 붉은 벽돌 건물은 목포 근대역사관 1관(구 목포일본영사관)이랍니다. 역사관의 모습을 조각조각 맞추어 원래의 멋진 모습을 되찾아 주세요! 빈 곳 주변의 퍼즐 조각을 탭하여 옮겨 보세요.`;
+                    setupGame2();
+                    break;
+                case 3:
+                    title = "3단계: 유달산 노적봉 지혜의 볏짚 모으기";
+                    badgeIcon = "⛰️";
+                    narrator = "이순신 장군의 조력자 포코";
+                    description = `유달산 아래의 거대한 바위 '노적봉'! 이순신 장군님은 여기에 볏짚을 덮어서 수천 가마니의 식량처럼 위장해 왜적을 무찌르셨답니다. 미로 속에서 볏짚 가마니(🌾)를 찾아 안전지대인 오른쪽 아래 출구(🚩)까지 영차영차 이끌어 주세요!`;
+                    setupGame3();
+                    break;
+                case 4:
+                    title = "4단계: 갓바위 전설 갓 씌우기";
+                    badgeIcon = "🪨";
+                    narrator = "바위 요정 포코";
+                    description = `두 사람이 나란히 갓을 쓰고 영산강 바다를 바라보는 신비한 바위, 갓바위! 거센 바닷바람에 갓바위가 힘겨워하지 않게, 마법의 비상용 갓을 대포에 실어 안전하게 머리 위(노란 가이드 상자)로 쏘아 올려 씌워주세요!`;
+                    setupGame4();
+                    break;
+                case 5:
+                    title = "5단계: 평화광장 춤추는 음악분수 리듬 탭";
+                    badgeIcon = "⛲";
+                    narrator = "음악 DJ 포코";
+                    description = `와아! 평화광장 앞 잔잔한 바다 위로 화려한 불빛과 음악이 깔리는 세계 최고 수준의 해상분수 공연이에요! 수축하는 가이드 링이 안쪽 원과 일치할 때 가상의 타이밍 탭 버튼을 눌러 멋진 물줄기를 올려주세요! 6번 성공하면 대성공!`;
+                    setupGame5();
+                    break;
+            }
+
+            document.getElementById('mission-header-title').textContent = title;
+            document.getElementById('mission-header-badge-icon').textContent = badgeIcon;
+            document.getElementById('narrator-title').textContent = narrator;
+            document.getElementById('narrator-text').textContent = description;
+        }
+
+        // ================= [GAME 1: 해상케이블카 횡단 구현] =================
+        function setupGame1() {
+            const slider = document.getElementById('cable-slider');
+            const car = document.getElementById('cable-car');
+            const pctText = document.getElementById('cable-pct');
+            const statusText = document.getElementById('cable-game-status');
+            
+            slider.value = 10;
+            car.style.left = `10%`;
+            pctText.textContent = "10";
+            statusText.textContent = "조심스럽게 우측으로 운행하세요.";
+
+            slider.oninput = function() {
+                const val = this.value;
+                car.style.left = `${val}%`;
+                pctText.textContent = val;
+
+                if (val >= 98 && val <= 100) {
+                    statusText.textContent = "완벽한 도킹입니다! 미션 성취!";
+                    statusText.className = "text-emerald-600 font-bold";
+                    enableMissionComplete();
+                } else if (val > 80 && val < 98) {
+                    statusText.textContent = "도킹지 바로 앞입니다. 세밀하게 전진하십시오!";
+                    statusText.className = "text-amber-600 font-bold";
+                } else {
+                    statusText.textContent = "바람이 거셉니다. 서둘러 목적지로 가세요.";
+                    statusText.className = "text-slate-600";
+                }
+            }
+        }
+
+        // ================= [GAME 2: 근대역사관 슬라이드 퍼즐 구현] =================
+        function setupGame2() {
+            resetPuzzle();
+        }
+
+        function resetPuzzle() {
+            // 퍼즐 무작위 섞기 (안정적인 게임 클리어를 위해 실제 풀이가 가능하게 구성)
+            puzzlePieces = [0, 1, 2, 3, 4, 5, 8, 6, 7]; // 8번이 빈칸(우측 하단 부근에 둠)
+            renderPuzzle();
+            document.getElementById('puzzle-message').textContent = "슬라이드 해서 복원해 보세요.";
+        }
+
+        function renderPuzzle() {
+            const board = document.getElementById('puzzle-board');
+            board.innerHTML = "";
+            
+            // 원래 완성된 퍼즐의 이미지를 흉내낸 이모지 및 번호 맵
+            const emojiMap = {
+                0: "🏛️", 1: "🧱", 2: "🏫",
+                3: "🕒", 4: "🇰🇷", 5: "📜",
+                6: "🌳", 7: "🌺", 8: "" // 8번은 빈칸
+            };
+
+            puzzlePieces.forEach((piece, index) => {
+                const cell = document.createElement('div');
+                cell.className = `w-full h-full rounded-lg flex flex-col items-center justify-center font-bold text-lg select-none cursor-pointer transition-all duration-200 ${
+                    piece === 8 
+                    ? 'bg-transparent border border-dashed border-slate-400' 
+                    : 'bg-gradient-to-br from-amber-100 to-amber-200 text-amber-900 border border-amber-300 shadow-sm active:scale-95'
+                }`;
+                
+                // 조각 내용 삽입
+                if (piece !== 8) {
+                    cell.innerHTML = `
+                        <span class="text-2xl">${emojiMap[piece]}</span>
+                        <span class="text-[10px] text-amber-800 opacity-60">${piece + 1}</span>
+                    `;
+                }
+                
+                cell.onclick = () => movePuzzlePiece(index);
+                board.appendChild(cell);
+            });
+
+            checkPuzzleSolved();
+        }
+
+        function movePuzzlePiece(index) {
+            // 빈 공간(8번 조각)의 현재 인덱스 찾기
+            const emptyIndex = puzzlePieces.indexOf(8);
+            
+            // 현재 인덱스와 빈 공간의 관계 파악 (상하좌우 이웃한 경우에만 교환 가능)
+            const row = Math.floor(index / 3);
+            const col = index % 3;
+            const emptyRow = Math.floor(emptyIndex / 3);
+            const emptyCol = emptyIndex % 3;
+
+            const isNeighbor = (Math.abs(row - emptyRow) + Math.abs(col - emptyCol)) === 1;
+
+            if (isNeighbor) {
+                // 자리 맞바꾸기
+                puzzlePieces[emptyIndex] = puzzlePieces[index];
+                puzzlePieces[index] = 8;
+                renderPuzzle();
+            }
+        }
+
+        function checkPuzzleSolved() {
+            let isSolved = true;
+            for (let i = 0; i < 9; i++) {
+                if (puzzlePieces[i] !== solvedPuzzle[i]) {
+                    isSolved = false;
+                    break;
+                }
+            }
+
+            if (isSolved) {
+                document.getElementById('puzzle-message').innerHTML = "🎉 멋집니다! 근대역사관 조립 완료!";
+                document.getElementById('puzzle-message').className = "text-emerald-600 font-bold text-xs";
+                enableMissionComplete();
+            }
+        }
+
+        // ================= [GAME 3: 유달산 노적봉 미로 구현] =================
+        function setupGame3() {
+            playerPos = { x: 0, y: 0 };
+            renderMaze();
+        }
+
+        function renderMaze() {
+            const container = document.getElementById('maze-container');
+            container.innerHTML = "";
+
+            for (let r = 0; r < mazeSize; r++) {
+                for (let c = 0; c < mazeSize; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = "w-full aspect-square flex items-center justify-center relative";
+                    
+                    if (r === playerPos.y && c === playerPos.x) {
+                        // 플레이어 표시
+                        cell.innerHTML = "<span class='text-xl z-20 animate-bounce'>👶</span>";
+                        cell.classList.add('bg-blue-100');
+                    } else if (r === goalPos.y && c === goalPos.x) {
+                        // 목표지점
+                        cell.innerHTML = "<span class='text-sm z-10'>🚩</span>";
+                        cell.classList.add('bg-rose-100');
+                    } else if (mazeGrid[r][c] === 1) {
+                        // 벽 (볏짚 장애물 또는 돌더미 형상)
+                        cell.classList.add('bg-amber-800', 'rounded-[3px]');
+                        cell.innerHTML = "<span class='text-[8px] text-amber-100 opacity-40'>🌾</span>";
+                    } else {
+                        cell.classList.add('bg-stone-50');
+                    }
+                    container.appendChild(cell);
+                }
+            }
+
+            // 도착 판정
+            if (playerPos.x === goalPos.x && playerPos.y === goalPos.y) {
+                enableMissionComplete();
+                document.getElementById('mission-status-text').innerHTML = "🎉 무사히 노적봉 방어선을 통과했습니다! 왜군 격퇴 성공!";
+            }
+        }
+
+        function movePlayer(dir) {
+            let newX = playerPos.x;
+            let newY = playerPos.y;
+
+            if (dir === 'up') newY--;
+            if (dir === 'down') newY++;
+            if (dir === 'left') newX--;
+            if (dir === 'right') newX++;
+
+            // 범위 확인
+            if (newX >= 0 && newX < mazeSize && newY >= 0 && newY < mazeSize) {
+                // 벽 유무 확인
+                if (mazeGrid[newY][newX] === 0) {
+                    playerPos.x = newX;
+                    playerPos.y = newY;
+                    renderMaze();
+                }
+            }
+        }
+
+        // 방향키 이벤트 수신 등록
+        window.addEventListener('keydown', function(e) {
+            if (document.getElementById('game-3').classList.contains('hidden') === false) {
+                if (e.key === "ArrowUp") movePlayer('up');
+                if (e.key === "ArrowDown") movePlayer('down');
+                if (e.key === "ArrowLeft") movePlayer('left');
+                if (e.key === "ArrowRight") movePlayer('right');
+            }
+        });
+
+
+        // ================= [GAME 4: 갓바위 씌우기 투척 게임] =================
+        function setupGame4() {
+            throwAngle = 30;
+            isGatFiring = false;
+            document.getElementById('throw-angle-text').textContent = `${throwAngle}°`;
+            
+            const projectile = document.getElementById('gat-projectile');
+            projectile.classList.add('hidden');
+            projectile.style.left = "24px";
+            projectile.style.bottom = "10px";
+            document.getElementById('gat-status').textContent = "";
+            document.getElementById('btn-fire').removeAttribute('disabled');
+        }
+
+        function adjustAngle(val) {
+            throwAngle += val;
+            if (throwAngle < 15) throwAngle = 15;
+            if (throwAngle > 85) throwAngle = 85;
+            document.getElementById('throw-angle-text').textContent = `${throwAngle}°`;
+
+            // 가상 총열 각도 회전 갱신
+            const barrel = document.getElementById('catapult-barrel');
+            barrel.style.transform = `rotate(${-throwAngle}deg)`;
+        }
+
+        function fireGat() {
+            if (isGatFiring) return;
+            isGatFiring = true;
+            document.getElementById('btn-fire').setAttribute('disabled', 'true');
+            
+            const projectile = document.getElementById('gat-projectile');
+            projectile.classList.remove('hidden');
+
+            let x = 24;
+            let y = 10;
+            
+            const radians = throwAngle * Math.PI / 180;
+            let velocity = 15; // 기본 속도
+            let gravity = 0.5;
+            
+            let vx = velocity * Math.cos(radians);
+            let vy = velocity * Math.sin(radians);
+
+            const containerWidth = 400; // 가상 너비 대응
+            const containerHeight = 176;
+
+            const projectileTimer = setInterval(() => {
+                x += vx;
+                vy -= gravity;
+                y += vy;
+
+                projectile.style.left = `${x}px`;
+                projectile.style.bottom = `${y}px`;
+
+                // 바위에 닿거나 벽면에 부딪혔을 때 처리
+                // 갓바위 범위: left 60% (약 240px 부근) ~ 갓바위 상단 가이드 타겟 영역 좌표 판별
+                const targetLeft = containerWidth * 0.55; 
+                const targetRight = containerWidth * 0.75;
+                const targetHeightMin = 90;
+                const targetHeightMax = 120;
+
+                // 물리 바운더리 충돌 판정
+                if (x >= targetLeft && x <= targetRight && y >= targetHeightMin && y <= targetHeightMax) {
+                    clearInterval(projectileTimer);
+                    document.getElementById('gat-status').innerHTML = "🎯 정확하게 갓바위 머리위에 씌웠습니다! 수호 미션 성공!";
+                    document.getElementById('gat-status').className = "text-emerald-600 font-bold text-xs";
+                    enableMissionComplete();
+                } else if (y < 0 || x > containerWidth) {
+                    // 낙하 실패
+                    clearInterval(projectileTimer);
+                    document.getElementById('gat-status').textContent = "물에 빠졌거나 튕겨나갔어요! 각도를 다시 조절하여 쏘아 보세요!";
+                    document.getElementById('gat-status').className = "text-rose-500 font-bold text-xs";
+                    isGatFiring = false;
+                    document.getElementById('btn-fire').removeAttribute('disabled');
+                }
+            }, 50);
+        }
+
+        // ================= [GAME 5: 바다분수 리듬 탭 구현] =================
+        function setupGame5() {
+            rhythmHits = 0;
+            document.getElementById('rhythm-score').textContent = "0";
+            document.getElementById('rhythm-feedback').textContent = "";
+            startRhythmLoop();
+        }
+
+        function startRhythmLoop() {
+            clearInterval(rhythmTimer);
+            rhythmRingSize = 100;
+            rhythmActive = true;
+
+            rhythmTimer = setInterval(() => {
+                rhythmRingSize -= 4; // 축소 속도
+                if (rhythmRingSize < 10) {
+                    rhythmRingSize = 100; // 초기화
+                    document.getElementById('rhythm-feedback').textContent = "앗! 타이밍을 놓쳤어요!";
+                    document.getElementById('rhythm-feedback').className = "text-rose-400 text-xs font-bold text-center h-4";
+                    
+                    // 분수 비주얼 낮춤
+                    setFountainHeight(0,0,0,0);
+                }
+                
+                const ring = document.getElementById('rhythm-ring');
+                if (ring) {
+                    ring.style.width = `${rhythmRingSize}%`;
+                    ring.style.height = `${rhythmRingSize}%`;
+                }
+            }, 100);
+        }
+
+        function pressRhythmButton() {
+            if (!rhythmActive) return;
+
+            // 완벽한 타이밍 조건: 링 사이즈가 판정 범위인 25% ~ 45% 사이일 때 성공
+            if (rhythmRingSize >= 25 && rhythmRingSize <= 50) {
+                rhythmHits++;
+                document.getElementById('rhythm-score').textContent = rhythmHits;
+                document.getElementById('rhythm-feedback').textContent = "Perfect! 물줄기가 폭발합니다!";
+                document.getElementById('rhythm-feedback').className = "text-teal-400 text-xs font-bold text-center h-4";
+                
+                // 역동적인 분수 줄기 모션 가상 부여
+                setFountainHeight(
+                    Math.random() * 60 + 40,
+                    Math.random() * 80 + 20,
+                    Math.random() * 70 + 30,
+                    Math.random() * 90 + 10
+                );
+
+                // 완전 달성 체크
+                if (rhythmHits >= rhythmTargetHits) {
+                    clearInterval(rhythmTimer);
+                    rhythmActive = false;
+                    document.getElementById('rhythm-feedback').textContent = "🏆 축하합니다! 완벽한 분수쇼 합주를 완성했습니다!";
+                    document.getElementById('rhythm-feedback').className = "text-yellow-400 text-xs font-bold text-center h-4";
+                    enableMissionComplete();
+                } else {
+                    // 다음 루프로 갱신
+                    rhythmRingSize = 100;
+                }
+            } else {
+                document.getElementById('rhythm-feedback').textContent = "타이밍이 조금 빨랐거나 늦었어요!";
+                document.getElementById('rhythm-feedback').className = "text-amber-500 text-xs font-bold text-center h-4";
+                setFountainHeight(10, 20, 15, 10);
+            }
+        }
+
+        function setFountainHeight(h1, h2, h3, h4) {
+            document.getElementById('fountain-beam-1').style.height = `${h1}%`;
+            document.getElementById('fountain-beam-2').style.height = `${h2}%`;
+            document.getElementById('fountain-beam-3').style.height = `${h3}%`;
+            document.getElementById('fountain-beam-4').style.height = `${h4}%`;
+        }
+
+        // ================= [공통 미션 완수 동작 컨트롤러] =================
+        function enableMissionComplete() {
+            document.getElementById('btn-submit-mission').classList.remove('hidden');
+            document.getElementById('mission-status-text').innerHTML = `
+                <span class="text-emerald-600 font-bold">
+                    <i class="fa-solid fa-circle-check animate-bounce"></i> 성공했습니다! 이제 배지를 챙겨 다음 장소로 갈 수 있어요!
+                </span>
+            `;
+        }
+
+        function submitCurrentMission() {
+            // 미션 완료 설정
+            completedMissions[currentActiveMission] = true;
+            exitMission(); // 지도로 복귀하면서 핀 상태 등 갱신
+        }
+
+        // 최종 임명장 확인서 보기
+        function showCertificate() {
+            showSection('section-certificate');
+        }
+    </script>
+</body>
+</html>
